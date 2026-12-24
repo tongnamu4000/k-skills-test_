@@ -1,0 +1,16 @@
+{
+  "name": "boxoffice-banner",
+  "private": true,
+  "scripts": {
+    "build": "esbuild banner.jsx --bundle --minify --format=iife --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../banner.js"
+  },
+  "dependencies": {
+    "@remotion/player": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

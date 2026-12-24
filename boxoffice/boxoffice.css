@@ -1,0 +1,64 @@
+/* 박스오피스 영역 스타일. 다른 화면에 영향을 주지 않도록 #box, #bo-modal 안에만 적용합니다. */
+#box, #bo-modal { --line: #2e4a55; line-height: 1.6; }
+#box { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 8vw, 112px) clamp(16px, 4vw, 48px) 0; }
+#box section, #bo-modal section { padding: 0; }
+#box h2 { font-size: 28px; margin: 48px 0 12px; }
+#box h2.box-title { font-size: clamp(34px, 6vw, 64px); margin: 0 0 8px; }
+#box .note, #box .source, #bo-status { color: var(--fog); }
+#box .source { margin-top: 40px; font-size: 13px; }
+#box button, #bo-modal button { font: inherit; color: inherit; cursor: pointer; }
+#box td.rank { display: table-cell; margin: 0; line-height: 1.6; }
+#bo-modal { overflow: auto; }
+#box .days { display: grid; grid-template-columns: repeat(7, minmax(92px, 1fr)); gap: 8px; margin-top: 28px; overflow-x: auto; padding: 4px; }
+#box .days button { background: var(--deck); border: 1px solid var(--line); border-radius: 4px; padding: 10px 8px; }
+#box .days button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--sea); }
+#box .days b { display: block; font-weight: 600; }
+#box .days span { font-size: 13px; }
+#box .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px; }
+#box .chart { background: var(--deck); border-radius: 6px; padding: 16px 8px 8px; min-width: 0; }
+#box .chart h3 { font-size: 16px; font-weight: 600; padding: 0 10px; }
+#box .plot { height: 420px; }
+#box .wrap { overflow-x: auto; }
+#box table { width: 100%; border-collapse: collapse; min-width: 640px; font-variant-numeric: tabular-nums; }
+#box th, #box td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+#box th { color: var(--fog); font-weight: 500; font-size: 14px; }
+#box th.left, #box td.left { text-align: left; }
+#box td.rank { font: 400 26px "Song Myung", serif; color: var(--lamp); width: 56px; }
+#box .movie { display: flex; align-items: center; gap: 14px; }
+#box .thumb { width: 52px; height: 78px; flex: none; }
+#box .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#box .movie small { display: block; color: var(--fog); }
+#box button.thumb { background: none; border: 0; padding: 0; }
+#box button.thumb:hover { box-shadow: 0 0 0 2px var(--lamp); }
+#bo-modal { margin: auto; width: min(880px, calc(100% - 24px)); background: var(--deck); color: var(--screen); border: 0; border-radius: 6px; padding: 16px; }
+#bo-modal::backdrop { background: rgb(3 9 12 / .86); }
+#bo-modal .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 12px; }
+#bo-modal .dialog-head h2 { margin: 0; font-size: 24px; }
+#bo-modal .dialog-head button { flex: none; background: var(--sea); border: 0; border-radius: 4px; padding: 6px 14px; }
+#bo-modal .player { aspect-ratio: 16 / 9; background: #000; }
+#bo-modal .player iframe { width: 100%; height: 100%; border: 0; display: block; }
+#bo-modal #trailer-note { margin-top: 10px; color: var(--fog); }
+#bo-modal #trailer-note a { color: var(--lamp); }
+#bo-modal #providers { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+#bo-modal #providers h3 { font-size: 16px; margin-bottom: 8px; }
+#bo-modal #providers dl { display: grid; grid-template-columns: 56px 1fr; gap: 10px 12px; align-items: center; }
+#bo-modal #providers dt { color: var(--fog); }
+#bo-modal #providers dd { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+#bo-modal #providers dd span { display: flex; align-items: center; gap: 6px; }
+#bo-modal #providers dd img { width: 32px; height: 32px; border-radius: 6px; }
+#bo-modal #providers p { margin-top: 12px; font-size: 13px; color: var(--fog); }
+#bo-modal #providers a { color: var(--lamp); }
+#box button.title { background: none; border: 0; padding: 0; text-align: left; }
+#box button.title:hover { color: var(--lamp); text-decoration: underline; }
+#bo-modal #news { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+#bo-modal #news h3 { font-size: 16px; margin-bottom: 4px; }
+#bo-modal #news ul { list-style: none; }
+#bo-modal #news li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+#bo-modal #news li:last-child { border-bottom: 0; }
+#bo-modal #news a { color: var(--screen); font-weight: 600; }
+#bo-modal #news a:hover { color: var(--lamp); }
+#bo-modal #news p { font-size: 14px; }
+#bo-modal #news small { color: var(--fog); }
+#box #banner { margin-bottom: 40px; }
+#box .banner-box { position: relative; border-radius: 20px; overflow: hidden; }
+#box .banner-toggle { position: absolute; top: 12px; left: 12px; z-index: 1; font-size: 13px; padding: 5px 12px; border-radius: 999px; background: rgb(12 26 33 / .45); border: 1px solid rgb(255 255 255 / .25); backdrop-filter: blur(10px); }
