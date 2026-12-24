@@ -1,0 +1,65 @@
+/* 스튜디오 유리 테마: 어두운 작업실, 창가 빛과 램프, 둥근 유리 패널 */
+:root { --sea: #101b17; --deck: rgb(255 255 255 / .07); --fog: #b9c2ba; --screen: #f6f4ee; --lamp: #f2b366;
+  --display: "Geist", "IBM Plex Sans KR", "Malgun Gothic", sans-serif; --body: "Geist", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --wall: #22392f; --glow: rgb(236 150 64 / .34); --ray: rgb(255 226 180 / .075); --wood: #24150c; }
+html[data-light="afternoon"] { --sea: #17231f; --wall: #3d5a4c; --glow: rgb(255 205 130 / .3); --ray: rgb(255 248 225 / .12); --wood: #3a2415; }
+html[data-light="sunset"] { --sea: #1c1210; --wall: #4a2c22; --glow: rgb(255 120 50 / .45); --ray: rgb(255 160 90 / .13); --wood: #2b120a; }
+html[data-light="night"] { --sea: #080d14; --wall: #131d2c; --glow: rgb(214 150 80 / .2); --ray: rgb(150 185 255 / .055); --wood: #0d0a0c; }
+html { background: var(--sea); }
+body { background: transparent; letter-spacing: -.005em; }
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { background: radial-gradient(42% 55% at 96% 68%, var(--glow), transparent 70%), radial-gradient(90% 75% at 45% 25%, var(--wall), transparent 75%), linear-gradient(transparent 64%, var(--wood)), var(--sea); }
+/* 블라인드 사이로 들어오는 빛줄기 */
+body::after { background: repeating-linear-gradient(118deg, transparent 0 46px, var(--ray) 62px 88px, transparent 106px 150px); -webkit-mask-image: radial-gradient(75% 80% at 0 0, #000, transparent 75%); mask-image: radial-gradient(75% 80% at 0 0, #000, transparent 75%); }
+h1, h2, h3 { font-weight: 500; letter-spacing: -.035em; }
+.rank, #box td.rank { font-family: var(--display); font-weight: 300; }
+.hero { background: none; }
+
+/* 유리 패널 */
+.glass, #box .chart, #box .wrap, #rank3d .panel, #box .days button, .tools input, .tools select, .controls button, #rank3d button, dialog, #modal, #bo-modal, .light-switch {
+  background: linear-gradient(150deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04) 45%, rgb(255 255 255 / .08));
+  border: 1px solid rgb(255 255 255 / .14);
+  box-shadow: inset 1px 1px 1px rgb(255 240 214 / .42), inset -1px -1px 1px rgb(255 214 160 / .24), inset 0 0 22px rgb(255 255 255 / .05), 0 18px 40px rgb(0 0 0 / .3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+.glass, #box .chart, #box .wrap, #rank3d .panel { border-radius: 30px; }
+#box .chart, #rank3d .panel { padding: 18px 14px 12px; }
+#box .wrap { padding: 6px 14px; }
+#box .days button, .tools input, .tools select { border-radius: 18px; }
+.controls button, #rank3d button, #status button, .close, #bo-modal .dialog-head button { border-radius: 999px; }
+dialog, #modal, #bo-modal { background-color: rgb(24 36 31 / .82); border-radius: 32px; }
+.close, #bo-modal .dialog-head button { background: rgb(255 255 255 / .14); }
+#box .days button[aria-pressed="true"], #rank3d button[aria-pressed="true"] { background: var(--screen); border-color: var(--screen); color: #1d2620; }
+.poster, #box .thumb { border-radius: 18px; overflow: hidden; }
+#box .thumb { border-radius: 10px; }
+.slide { border-radius: 30px; }
+.slide.front { box-shadow: 0 0 0 1px rgb(255 238 210 / .8), 0 0 60px var(--glow), 0 30px 60px rgb(0 0 0 / .4); }
+
+/* 조명 전환 */
+.light-switch { position: fixed; z-index: 20; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 6px; border-radius: 999px; }
+.light-switch button { font: 500 13px var(--body); color: var(--screen); background: none; border: 0; border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+.light-switch button[aria-pressed="true"] { background: var(--screen); color: #1d2620; }
+
+/* 예매 순위 영화 제목 */
+#rank3d ol { gap: 10px; }
+#rank3d li a { display: flex; gap: 8px; align-items: baseline; padding: 11px 16px; border-radius: 18px; border: 1px solid rgb(255 255 255 / .14); background: rgb(255 255 255 / .06); color: var(--screen); text-decoration: none; }
+#rank3d li a:hover { background: rgb(255 255 255 / .16); }
+#rank3d li a span { margin-left: auto; }
+#rank3d td a { color: var(--screen); text-underline-offset: 3px; }
+
+/* 상세 페이지 */
+.movie-page { max-width: 1080px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 110px; }
+.movie-page a { color: var(--lamp); }
+.movie-page .glass { padding: clamp(20px, 3vw, 34px); margin-top: 20px; }
+.movie-head { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 32px; }
+.movie-head img { width: 100%; border-radius: 22px; display: block; }
+.movie-head h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.15; margin-bottom: 8px; }
+.movie-page h2 { font-size: 24px; margin-bottom: 12px; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 20px 0; }
+.stats b { display: block; font-size: 30px; font-weight: 300; }
+.book { display: flex; flex-wrap: wrap; gap: 10px; }
+.movie-page .book a { padding: 12px 20px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .3); color: var(--screen); text-decoration: none; font-weight: 500; }
+.movie-page .book a.main { background: var(--screen); border-color: var(--screen); color: #1d2620; }
+.movie-page iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 22px; display: block; }
+.movie-page ul { list-style: none; }
+.movie-page .news li { padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / .12); }
+@media (max-width: 640px) { .movie-head { grid-template-columns: 1fr; } .movie-head img { width: 60%; margin: 0 auto; } }
