@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김윤석 주연작 상영관</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sea: #0c1a21;
+    --deck: #142932;
+    --fog: #9db0b3;
+    --screen: #eef1ea;
+    --lamp: #f0a43a;
+    --display: "Song Myung", "Batang", serif;
+    --body: "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+    --edge: clamp(18px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; }
+  body { background: var(--sea); color: var(--screen); font: 400 16px/1.7 var(--body); word-break: keep-all; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.2; }
+
+  /* 시네마스코프 첫 화면 */
+  .hero { padding-top: 20px; }
+  .masthead { padding: 0 var(--edge) 18px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; }
+  h1 { font-size: clamp(44px, 9vw, 120px); }
+  .masthead p { max-width: 30em; color: var(--fog); padding-bottom: .6em; }
+  .scope { position: relative; aspect-ratio: 2.39 / 1; min-height: 260px; max-height: 76vh; width: 100%; background: var(--deck); overflow: hidden; }
+  .scope img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; display: block; }
+  .scope::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(4 10 13 / .88)); }
+  .subtitle { position: absolute; z-index: 1; left: 0; right: 0; bottom: 6%; padding: 0 var(--edge); text-align: center; text-shadow: 0 1px 3px #000, 0 0 12px #000; animation: subtitle .9s .5s both; }
+  .subtitle q { display: block; font: 500 clamp(17px, 2.4vw, 28px)/1.5 var(--body); quotes: none; }
+  .subtitle button { margin-top: 6px; background: none; border: 0; color: var(--lamp); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+  @keyframes subtitle { from { opacity: 0; } }
+
+  section { padding: clamp(48px, 7vw, 96px) var(--edge) 0; }
+  h2 { font-size: clamp(30px, 4vw, 48px); }
+  .note { color: var(--fog); margin-top: 6px; max-width: 46em; }
+
+  /* 평점 순위 */
+  .top { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 20px; margin-top: 32px; overflow-x: auto; padding: 4px 4px 14px; scroll-snap-type: x proximity; }
+  .top li { scroll-snap-align: start; }
+  .rank { display: block; font: 400 56px/1 var(--display); color: var(--lamp); margin-bottom: 8px; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .tools input, .tools select { background: var(--deck); border: 1px solid #2e4a55; border-radius: 4px; padding: 12px 14px; }
+  .tools input { flex: 1 1 260px; max-width: 460px; }
+  .tools input::placeholder { color: var(--fog); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 44%), 1fr)); gap: 36px 20px; margin-top: 28px; }
+
+  .card button { display: block; width: 100%; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .poster { display: block; aspect-ratio: 2 / 3; background: var(--deck); overflow: hidden; }
+  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card button:hover .poster { box-shadow: 0 0 0 2px var(--lamp); }
+  .card h3 { font-size: 21px; margin-top: 12px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--fog); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .meta b { color: var(--lamp); font-weight: 600; white-space: nowrap; }
+  .missing { display: grid; place-items: center; height: 100%; padding: 16px; text-align: center; color: var(--fog); }
+
+  #status { color: var(--fog); margin-top: 24px; }
+  #status button { background: var(--lamp); color: var(--sea); border: 0; border-radius: 4px; padding: 8px 16px; margin-left: 10px; cursor: pointer; font-weight: 600; }
+
+  /* 상세 창 */
+  dialog { margin: auto; width: min(940px, calc(100% - 24px)); max-height: 92vh; background: var(--deck); color: var(--screen); border: 0; border-radius: 6px; overflow: auto; }
+  dialog::backdrop { background: rgb(3 9 12 / .86); }
+  .close { position: sticky; top: 10px; float: right; margin: 10px 10px 0 0; z-index: 2; background: var(--sea); border: 0; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+  .detail { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 32px; clear: both; }
+  .detail .poster { align-self: start; }
+  .detail h2 { font-size: 38px; }
+  .detail h3 { font-size: 22px; margin: 26px 0 8px; color: var(--lamp); }
+  .facts { color: var(--fog); display: flex; flex-wrap: wrap; column-gap: 18px; margin-top: 8px; }
+  .cast { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 16px; }
+  .cast span { display: block; color: var(--fog); font-size: 13px; }
+  .stills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stills img { width: 100%; display: block; }
+  .detail a { color: var(--lamp); }
+
+  footer { margin-top: 96px; padding: 28px var(--edge) 48px; border-top: 1px solid #23404b; color: var(--fog); font-size: 13px; }
+
+  @media (max-width: 640px) {
+    .scope { aspect-ratio: 4 / 3; }
+    .detail { grid-template-columns: 1fr; padding: 20px; }
+    .detail .poster { width: 60%; justify-self: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="masthead">
+    <h1>배우 김윤석</h1>
+    <p>주연작 가운데 오늘 밤 볼 영화를 골라 보세요. 포스터를 누르면 줄거리와 감독, 배우가 나옵니다.</p>
+  </div>
+  <div class="scope" id="scope"></div>
+</header>
+
+<main>
+  <section aria-labelledby="top-title">
+    <h2 id="top-title">평점 높은 영화</h2>
+    <p class="note">TMDB 평점 순입니다. 평가가 30건 이상인 작품만 순위에 넣었습니다.</p>
+    <p id="status" role="status">영화 정보를 불러오는 중입니다.</p>
+    <ol class="top" id="top"></ol>
+  </section>
+
+  <section aria-labelledby="all-title">
+    <h2 id="all-title">전체 주연작</h2>
+    <p class="note" id="boxoffice"></p>
+    <div class="tools">
+      <input id="search" type="search" placeholder="제목, 감독, 배우, 장르로 검색" aria-label="영화 검색">
+      <select id="sort" aria-label="정렬">
+        <option value="new">최신순</option>
+        <option value="rating">평점 높은 순</option>
+        <option value="old">오래된 순</option>
+      </select>
+    </div>
+    <p class="note" id="count" role="status"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer>
+  영화 정보와 이미지는 TMDB, 관람등급·상영 성적은 영화진흥위원회(KOBIS) 자료입니다.
+  This product uses the TMDB API but is not endorsed or certified by TMDB.
+</footer>
+
+<dialog id="modal" aria-labelledby="modal-title">
+  <button class="close" type="button">닫기</button>
+  <div id="detail"></div>
+</dialog>
+
+<script>window.FILMS = {"actor":"김윤석","films":[{"id":26781,"title":"거북이 달린다","date":"2009-06-11","rating":6.341,"votes":44,"poster":"https://image.tmdb.org/t/p/w500/vmJIjLDdjF2GwOiSyopJ34iVy6R.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/xhFHmCQOhQEed3wHHnmVuaoFcwO.jpg","stills":["https://image.tmdb.org/t/p/w500/xhFHmCQOhQEed3wHHnmVuaoFcwO.jpg"],"overview":"충남 예산의 형사 조필성은 큰 사건보다 소싸움과 푼돈에 관심이 많고, 집에서는 아내에게 큰소리 한 번 내기 어렵다. 아내 몰래 가져온 돈으로 소싸움에 내기를 걸어 모처럼 목돈을 손에 넣지만, 낯선 청년에게 돈을 빼앗기고 맥없이 얻어맞는다. 그 청년이 전국을 떠들썩하게 만든 탈주범 송기태라는 사실을 알아차린 필성은 동료들에게 알리지만 누구도 선뜻 믿지 않는다. 친구들까지 불러 모아 직접 뒤를 쫓아 봐도 기태는 번번이 손아귀를 빠져나가고, 필성의 체면은 마을 사람들 앞에서 구겨진다. 돈만 되찾으면 된다고 생각했던 추적은 이제 가족 앞에 당당히 서고 싶은 한 남자의 고집이 된다. 몸도 솜씨도 상대가 되지 않는 필성은 도망칠 줄 모르는 끈기로 다시 기태의 발자국을 따라붙는다.","tagline":"또 너냐? 다음엔 죽는다!","genres":["스릴러","코미디","범죄","드라마"],"runtime":117,"role":"Detective Phil-sung","directors":["이연우"],"cast":[{"name":"김윤석","role":"조필성"},{"name":"정경호","role":"송기태"},{"name":"견미리","role":"조 형사 아내"},{"name":"선우선","role":"경주"},{"name":"최수현","role":"기영 "},{"name":"최권","role":"표재석"},{"name":"신정근","role":"용배"},{"name":"이무생","role":"이 형사"}],"trailer":"https://www.youtube.com/watch?v=XOztZRCXn_E","grade":"15세이상관람가","movieCd":"20090297","distributor":"(주)쇼박스"},{"id":40171,"title":"전우치","date":"2009-12-23","rating":6.847,"votes":150,"poster":"https://image.tmdb.org/t/p/w500/48QvXMsVeNlEEL55jUixVnX09KS.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/fpZWYU5HfU3YiFlhNiTBfEJrTDB.jpg","stills":["https://image.tmdb.org/t/p/w500/fpZWYU5HfU3YiFlhNiTBfEJrTDB.jpg","https://image.tmdb.org/t/p/w500/4zgIXWeBEZqLuKjuTJIdQddlmlu.jpg","https://image.tmdb.org/t/p/w500/jUqvqhzaYduvKaOuFI91gyC7bz0.jpg","https://image.tmdb.org/t/p/w500/t2f7d1bfxxObiiWzB7ky6ZZTk9W.jpg"],"overview":"조선의 말썽꾸러기 도사 전우치는 스승을 죽였다는 누명을 쓰고 개 초랭이와 함께 그림족자에 갇힌다. 500년 뒤 서울에 봉인된 요괴들이 다시 나타나자, 은둔하던 신선들은 요괴를 잡는 조건으로 그를 세상에 불러낸다. 족자 밖으로 나온 전우치는 임무보다 낯선 거리와 신기한 물건들에 정신이 팔리고, 초랭이와 함께 현대 도시를 휘젓는다. 그러던 중 오래전 마음을 빼앗겼던 여인과 똑같이 생긴 서인경을 만나면서 요괴 사냥은 더욱 뒷전으로 밀려난다. 하지만 전설의 피리 만파식적을 둘러싼 다툼이 되살아나고, 사라졌던 도인 화담의 등장으로 과거의 의혹도 고개를 든다. 자유를 되찾으려던 철없는 도사는 이제 스승의 죽음과 자신의 운명을 뒤흔들 비밀 앞에 서게 되는데...","tagline":"전대미문의 영웅, 천방지축 악동 도사가 온다!","genres":["모험","액션","코미디","판타지"],"runtime":136,"role":"Hwa-dam","directors":["최동훈"],"cast":[{"name":"강동원","role":""},{"name":"임수정","role":"서인경 "},{"name":"김윤석","role":"화담"},{"name":"유해진","role":""},{"name":"김시권","role":""},{"name":"주진모","role":"무당"},{"name":"선우선","role":""},{"name":"강동균","role":"천군들"}],"trailer":"https://www.youtube.com/watch?v=_XXtOvsuyuw","grade":"12세이상관람가","movieCd":"20090077","distributor":"씨제이엔터테인먼트"},{"id":13855,"title":"추격자","date":"2008-02-14","rating":7.772,"votes":1715,"poster":"https://image.tmdb.org/t/p/w500/574WioDX9AC6VwbmhPGpwsH8waN.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/urBBFQrrVxy7T8uytrn7dOoHqZn.jpg","stills":["https://image.tmdb.org/t/p/w500/urBBFQrrVxy7T8uytrn7dOoHqZn.jpg","https://image.tmdb.org/t/p/w500/rx6xCIEVCEkBM0ZciQKF6aUziYl.jpg","https://image.tmdb.org/t/p/w500/hmF1hNNmHjeN5eLqqxokNplwjmd.jpg","https://image.tmdb.org/t/p/w500/xXfE409e9bynyocBS62sQgMGlay.jpg"],"overview":"출장안마소를 운영하는 전직 형사 중호. 최근 데리고 있던 여자들이 잇달아 사라지는 일이 발생하던 중 조금 전 나간 미진을 불러낸 손님의 전화 번호와 사라진 여자들이 마지막으로 통화한 번호가 일치함을 알아낸다. 연락이 두절된 미진을 찾아 헤매던 중 우연히 옷에 피가 묻은 영민과 마주치고, 추격 끝에 그를 붙잡는다. 실종된 여자들을 모두 죽였다는 충격적인 고백을 담담히 털어 놓는 영민에 의해 경찰서는 발칵 뒤집어진다. 공세우기에 혈안이 된 경찰은 미진의 생사보다는 증거를 찾기에만 급급해 하고, 미진이 살아 있다고 믿는 단 한 사람인 중호는 미진을 찾아 나서는데...","tagline":"그날 밤 놈을 쫓던 단 한 명의 추격자","genres":["범죄","스릴러","액션"],"runtime":123,"role":"Eom Jung-ho","directors":["나홍진"],"cast":[{"name":"김윤석","role":"전직 형사, 엄중호"},{"name":"하정우","role":"연쇄살인범, 지영민"},{"name":"서영희","role":"김미진"},{"name":"박효주","role":"오 형사"},{"name":"김유정","role":"은지"},{"name":"최정우","role":"기수대장"},{"name":"정인기","role":"이 형사"},{"name":"김영선","role":""}],"trailer":"https://www.youtube.com/watch?v=idiCL2y99Lc","grade":"청소년관람불가","movieCd":"20080046","distributor":"(주)쇼박스"},{"id":91078,"title":"완득이","date":"2011-10-20","rating":6.9,"votes":58,"poster":"https://image.tmdb.org/t/p/w500/f9ycej2SvjdAgIrVCi5u4JudnhP.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/jsCc3f3PufBfrZfhCQ6rTkBmjDD.jpg","stills":["https://image.tmdb.org/t/p/w500/fTyVLSqn93uT7K5VYh010gihW7W.jpg","https://image.tmdb.org/t/p/w500/jsCc3f3PufBfrZfhCQ6rTkBmjDD.jpg"],"overview":"남들보다 키는 작지만 자신에게만은 누구보다 큰 존재인 아버지와 언제부터인가 가족이 되어버린 삼촌과 함께 사는 고등학생 완득이. 가난하고 불우한 가정환경에 공부도 못하는 문제아지만 싸움만큼은 누구에게도 지지 않는다. 가진 것도, 꿈도, 희망도 없는 완득이 간절히 바라는 것이 딱 하나 있었으니, 바로 담임 ‘똥주’가 없어지는 것! 사사건건 자신의 일에 간섭하는 데다 급기야 옆집 옥탑방에 살면서 밤낮없이 자신을 불러대는 ‘똥주’. 오늘도 완득은 교회를 찾아 간절히 기도한다. “제발 똥주 좀 죽여주세요”","tagline":"열 여덟, 인생 최대의 적수를 만났다!","genres":["드라마","코미디"],"runtime":107,"role":"Lee Dong-joo","directors":["이한"],"cast":[{"name":"김윤석","role":"동주 "},{"name":"유아인","role":""},{"name":"조병찬","role":"상대 야구팀 코치 "},{"name":"조세현","role":"덕아웃 싸움 동료2 "},{"name":"강별","role":""},{"name":"박효주","role":"호정 "},{"name":"김영재","role":"민구"},{"name":"김상호","role":"옆집 아저씨"}],"trailer":"https://www.youtube.com/watch?v=2MkoXh8xE_w","grade":"12세이상관람가","movieCd":"20112695","distributor":"(주)씨제이이엔엠"},{"id":124157,"title":"도둑들","date":"2012-07-25","rating":6.756,"votes":351,"poster":"https://image.tmdb.org/t/p/w500/tB26UY6RBbv7zs5MVzbcL2gpbJO.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/h1vNqJzPCTPg9Hhfxtv2XdE6Pna.jpg","stills":["https://image.tmdb.org/t/p/w500/h1vNqJzPCTPg9Hhfxtv2XdE6Pna.jpg","https://image.tmdb.org/t/p/w500/cIhBeI3bEQnLxXtnmPgw1Ewxjoi.jpg","https://image.tmdb.org/t/p/w500/aluDJ824EVmMfj1YBFxaOscwR4R.jpg","https://image.tmdb.org/t/p/w500/aqHEBoRTX5UGnXuZcf35BUhjKM2.jpg"],"overview":"미술관을 턴 뽀빠이의 팀은 옛 동료 마카오박의 제안을 받고, 막 출소한 금고털이 팹시와 함께 홍콩으로 향한다. 그곳에서 첸이 이끄는 중국 도둑들과 만난 이들은 협력을 약속하면서도 서로를 경계한다. 마카오박이 내놓은 목표는 마카오 카지노에 보관된 2천만 달러짜리 다이아몬드 태양의 눈물로, 각 분야 전문가의 손발이 맞아야 접근할 수 있다. 그러나 뽀빠이는 마카오박을 믿지 않고, 팹시에게는 그와 얽힌 과거의 상처가 남아 있어 준비 과정부터 감정이 부딪친다. 현금을 먼저 챙기려는 예니콜과 한국 팀을 의심하는 첸까지 가세하면서, 같은 보석을 노리는 열 명의 계산은 제각각 어긋난다. 치밀하게 짠 계획이 실행되기 전부터, 도둑들은 이미 함께 일할 동료의 속내를 훔쳐보기 시작한다.","tagline":"10인의 도둑, 1개의 다이아몬드 그들이 움직이기 시작했다!","genres":["액션","범죄"],"runtime":135,"role":"Macao Park","directors":["최동훈"],"cast":[{"name":"김윤석","role":"마카오박"},{"name":"김혜수","role":"팹시"},{"name":"이정재","role":"뽀빠이"},{"name":"전지현","role":"예니콜"},{"name":"임달화","role":"첸"},{"name":"김해숙","role":"씹던껌"},{"name":"오달수","role":"앤드류"},{"name":"김수현","role":"잠파노"}],"trailer":"https://www.youtube.com/watch?v=28qTsiPhYCI","grade":"15세이상관람가","movieCd":"20124034","distributor":"(주)쇼박스"},{"id":214910,"title":"화이: 괴물을 삼킨 아이","date":"2013-10-09","rating":7.397,"votes":268,"poster":"https://image.tmdb.org/t/p/w500/qHdD1bP4UmkPtehxFrtdsH7LI2C.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/22xVcTBVURFMHsFw8lNYeLFYj7Z.jpg","stills":["https://image.tmdb.org/t/p/w500/22xVcTBVURFMHsFw8lNYeLFYj7Z.jpg","https://image.tmdb.org/t/p/w500/A5QzdISlM6J0VqIu4xowfGW3Vi1.jpg","https://image.tmdb.org/t/p/w500/mfhxx62YCizDGgdQtRhWWXwr5Aw.jpg","https://image.tmdb.org/t/p/w500/3c90KCN4J37LFmYI5aeGEHQG05I.jpg"],"overview":"5명의 범죄자를 아버지로 둔 소년 화이. 냉혹한 카리스마의 리더 석태, 운전전문 말더듬이 기태, 이성적 설계자 진성, 총기전문 저격수 범수, 냉혈한 행동파 동범까지. 화이는 학교 대신 5명의 아버지가 지닌 기술을 배우며 남들과 다르게 자라왔지만, 자신의 과거를 모른 채 순응하며 지내왔다. 하지만 화이가 아버지들만큼 강해지기를 바라는 리더 석태는 어느 날 범죄 현장으로 화이를 이끌고... 한 발의 총성이 울러 퍼진 그 날 이후. 숨겨진 진실을 마주하게 된 화이와 그를 둘러싼 모든 것들이 변화하기 시작한다","tagline":"“아버지... 왜 절 키우신 거에요?”","genres":["액션","스릴러","범죄"],"runtime":125,"role":"Seok-tae","directors":["장준환"],"cast":[{"name":"여진구","role":"화이"},{"name":"김윤석","role":"석태"},{"name":"조진웅","role":"기태"},{"name":"장현성","role":""},{"name":"김성균","role":""},{"name":"박해준","role":"범수"},{"name":"임지은","role":""},{"name":"남지현","role":""}],"trailer":"https://www.youtube.com/watch?v=VaUH60v_Ze4","grade":"청소년관람불가","movieCd":"20123383","distributor":"(주)쇼박스"},{"id":57361,"title":"황해","date":"2010-12-22","rating":7.4,"votes":652,"poster":"https://image.tmdb.org/t/p/w500/nuZvoEcYkIIQLMIMbQ72dmlyDJD.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/lnxXvGylX41RRTuSXIEM7P0eBYu.jpg","stills":["https://image.tmdb.org/t/p/w500/lnxXvGylX41RRTuSXIEM7P0eBYu.jpg","https://image.tmdb.org/t/p/w500/gx0x7EVRLJDVLnTw7FSdLDouG7K.jpg","https://image.tmdb.org/t/p/w500/1u47BRz40r76LMktbgnOPtEd5wY.jpg","https://image.tmdb.org/t/p/w500/yh1xMNVUXQkhdniFUXZiKD8FAM3.jpg"],"overview":"연변에서 택시를 모는 구남은 빚더미에 쌓여 구질구질한 일상을 살아간다. 한국으로 돈 벌러 간 아내는 6개월째 소식이 없고, 돈을 불리기 위해 마작판에 드나들지만 항상 잃을 뿐이다. 어느 날 살인청부업자 면가에게서 한국 가서 사람 한 명 죽이고 오라는 제안을 받는다. 절박한 현실에서 선택의 여지가 없는 구남은 빚을 갚기 위해, 그리고 아내를 만나기 위해 황해를 건넌다. 매서운 바다를 건너 서울로 온 구남은 틈틈이 살인의 기회를 노리면서 동시에 아내의 행방을 수소문하지만, 자신의 눈 앞에서 목표물이 살해 당하는 것을 목격한 구남은 누명을 쓴 채 경찰의 추적을 피해 도망 친다.","tagline":"바다를 건너자 모두가 적이 됐다","genres":["드라마","스릴러","범죄"],"runtime":156,"role":"Myun Jung-hak","directors":["나홍진"],"cast":[{"name":"김윤석","role":"면정학"},{"name":"하정우","role":"김구남"},{"name":"조성하","role":"김태원"},{"name":"이철민","role":"최성남"},{"name":"이엘","role":"주영"},{"name":"정만식","role":"형사 1"},{"name":"정민성","role":"형사 2"},{"name":"박윤호","role":"울산 브로커 1 "}],"trailer":"https://www.youtube.com/watch?v=eZ9cUe0j9l8","grade":"청소년관람불가","movieCd":"20101222","distributor":"(주)쇼박스"},{"id":52425,"title":"즐거운 인생","date":"2007-09-12","rating":6.8,"votes":10,"poster":"https://image.tmdb.org/t/p/w500/ihBSN3AaFGfo6f8DHdODCcGGKIy.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/6KzJl7NtKhYiiIClI3WcC4iLC6P.jpg","stills":["https://image.tmdb.org/t/p/w500/6KzJl7NtKhYiiIClI3WcC4iLC6P.jpg"],"overview":"대학 시절 록밴드 활화산에서 함께 연주했던 기영과 성욱, 혁수는 리더 상우의 장례식장에서 오랜만에 만난다. 명예퇴직 뒤 집에서 눈치를 보는 기영, 두 가지 일을 하며 자녀 교육비를 버는 성욱, 가족을 외국에 보내고 홀로 남은 혁수에게 음악은 오래전에 접어둔 꿈이다. 친구를 떠나보낸 뒤 기영이 밴드를 다시 하자고 나서자, 다른 두 사람도 팍팍한 일상에서 잠시 벗어나 악기를 잡는다. 그러나 녹슨 연주 실력보다 더 큰 문제는 무대 앞을 책임질 보컬이 없다는 것이다. 이들은 상우의 아들 현준을 찾아가 노래를 부탁하고, 서로 다른 세대의 네 남자는 서툰 호흡을 맞추기 시작한다. 다시 뜨거워진 마음과 여전히 무거운 생활의 책임 사이에서, 활화산은 자신들만의 무대를 준비한다.","tagline":"개겨라! 저질러라! 맞서라! 느껴라!","genres":["음악","드라마","코미디"],"runtime":112,"role":"Seong-wook","directors":["이준익"],"cast":[{"name":"김상호","role":"혁수"},{"name":"김윤석","role":"성욱"},{"name":"주진모","role":"기영선배"},{"name":"장근석","role":""},{"name":"정진영","role":"기영"},{"name":"김호정","role":""},{"name":"조성구","role":"홍대클럽직원 "},{"name":"홍인기","role":"민석"}],"trailer":null,"grade":"전체관람가","movieCd":"20070380","distributor":"씨제이엔터테인먼트"},{"id":272691,"title":"해무","date":"2014-08-13","rating":6.866,"votes":190,"poster":"https://image.tmdb.org/t/p/w500/3fdpBKZVh7sczHC8KUGU80QgmQT.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/xh6e4z9vawuXUt6G2MHkANQervv.jpg","stills":["https://image.tmdb.org/t/p/w500/xh6e4z9vawuXUt6G2MHkANQervv.jpg","https://image.tmdb.org/t/p/w500/fplw0t6fD8QZrVzNqqRIPeETykA.jpg","https://image.tmdb.org/t/p/w500/sZvjkPfVLmx5RPAwwPjtotEqIL4.jpg","https://image.tmdb.org/t/p/w500/iXi9NN06p2nB4vtVa4KwK0BkFDZ.jpg"],"overview":"한 때 여수 바다를 주름잡던 전진호는 더 이상 만선의 수확을 거두지 못하고 감척 사업 대상이 된다. 배를 잃을 위기에 몰린 선장 철주는 마지막 기회라고 생각하고 선원들과 함께 낡은 어선 전진호에 몸을 싣는다. 선장을 필두로, 여섯 명의 선원은 만선의 꿈을 안고 출항을 시작한다. 그러나 망망대해 위에서, 그들이 실어 나르게 된 것은 고기가 아닌 사람이었다.","tagline":"여섯명의 선원, 만선의 꿈, 그리고...","genres":["스릴러","드라마"],"runtime":110,"role":"Captain","directors":["심성보"],"cast":[{"name":"김윤석","role":""},{"name":"박유천","role":"동식"},{"name":"한예리","role":"홍매"},{"name":"이희준","role":"창욱"},{"name":"문성근","role":""},{"name":"김상호","role":"갑판장 호영"},{"name":"유승목","role":""},{"name":"기주봉","role":"선주"}],"trailer":"https://www.youtube.com/watch?v=PCdJz4yTg7M","grade":"청소년관람불가","movieCd":"20134082","distributor":"(주)넥스트엔터테인먼트월드(NEW)"},{"id":1064205,"title":"대가족","date":"2024-12-11","rating":7.3,"votes":11,"poster":"https://image.tmdb.org/t/p/w500/9PNcTHx1TiESlzqmgjHKgpy2ARP.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/qdl3SlctJM72sUbv8zo2UjHoIpv.jpg","stills":["https://image.tmdb.org/t/p/w500/qdl3SlctJM72sUbv8zo2UjHoIpv.jpg","https://image.tmdb.org/t/p/w500/9ku1yC7cR7aR86SP2upupA5u5UW.jpg"],"overview":"자수성가 맛집의 근본, SNS 없던 시절부터 줄 서 먹던 노포 맛집 평만옥의 사장 무옥은 대를 이을 줄 알았던 외아들 문석이 승려가 되어 출가한 이후 근심이 깊어 간다. 자신의 대에서 끊겨버릴 예정인 가문을 걱정하던 가운데 어느 날, 평만옥에 문석이 자신의 아빠라며 방문한 어린 손님들! 끊길 줄 알았던 가문의 대를 잇게 생긴 무옥은 난생 처음 맛보는 행복을 느끼고 문석은 승려가 되기 이전의 과거를 되짚다 그만 충격적인 사실을 알게 되는데…","tagline":"어디까지 가족인 거예요?","genres":["드라마","코미디"],"runtime":106,"role":"Mu-ok","directors":["양우석"],"cast":[{"name":"김윤석","role":""},{"name":"이승기","role":""},{"name":"김성령","role":""},{"name":"강한나","role":""},{"name":"박수영","role":""},{"name":"김시우","role":""},{"name":"윤채나","role":""},{"name":"심희섭","role":""}],"trailer":"https://www.youtube.com/watch?v=UH5gURYdVdY","grade":"12세이상관람가","movieCd":"20247017","distributor":"롯데컬처웍스(주)롯데엔터테인먼트"},{"id":1244809,"title":"폭설","date":"2026-11-18","rating":7.5,"votes":2,"poster":"https://image.tmdb.org/t/p/w500/xiBYIFWBrLD7Z7jWrt0e7YLLmfC.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/3UXmXTfkekS0Dchl8iIqK7XJt0t.jpg","stills":["https://image.tmdb.org/t/p/w500/3UXmXTfkekS0Dchl8iIqK7XJt0t.jpg","https://image.tmdb.org/t/p/w500/d98FbAeTN5DNbRhujT3tEkKI4ZC.jpg","https://image.tmdb.org/t/p/w500/AiZlT4ZVH8H9OlQf5ATx9Op4A7P.jpg","https://image.tmdb.org/t/p/w500/rjWhkMCfub7ynayFqc9NlKQJXqF.jpg"],"overview":"퇴직을 하루 앞둔 역장 갑수는 마지막 열차를 통과시키고 평생을 지켜오던 설오역을 떠날 준비를 한다. 하지만 하필 폭설이 쏟아지며 후임의 도착이 늦어지고, 설오역은 눈 속에 고립되고 만다. 다음 날, 후임이라는 놈이 설오역에 도착하지만 어딘가 수상하다. 그렇게 찝찝한 기분으로 인수인계를 이어가던 두 사람 앞에 의문의 시신이 나타나는데...","tagline":"모든 건 빌어먹을 눈 때문이었다","genres":["스릴러","미스터리","드라마"],"runtime":88,"role":"Jung Gap-su","directors":["박선우","홍의정"],"cast":[{"name":"김윤석","role":"갑수"},{"name":"구교환","role":"현택"},{"name":"박수영","role":"최경위"},{"name":"노윤서","role":"노윤서"},{"name":"곽민규","role":""},{"name":"승형배","role":"로컬관제원 이차장"},{"name":"홍석빈","role":"파출소장"},{"name":"이한솔","role":"구급대원01"}],"trailer":"https://www.youtube.com/watch?v=vTPZxufbdUs","grade":"15세이상관람가","movieCd":"20247221","distributor":"(주)쇼박스"},{"id":344476,"title":"극비수사","date":"2015-06-18","rating":6.654,"votes":52,"poster":"https://image.tmdb.org/t/p/w500/4AnGVH4fu6HVYMBe1QiIOCuu75j.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/jcrtTNdUKfSiBTFKcGfLu8f7d7p.jpg","stills":["https://image.tmdb.org/t/p/w500/jcrtTNdUKfSiBTFKcGfLu8f7d7p.jpg","https://image.tmdb.org/t/p/w500/3yMmfSY39wpReAqT8mrQhlaiF6z.jpg","https://image.tmdb.org/t/p/w500/oKqaOYNucvqaTWR9hK7KcG1SWfW.jpg","https://image.tmdb.org/t/p/w500/qPnB1xo10DUBbBbCc3mnIYMxH0k.jpg"],"overview":"한 아이가 유괴된 후, 수사가 시작되고 아이 부모의 특별 요청으로 담당이 된 공길용 형사는 아이를 보호하기 위해 극비 수사를 진행하기로 한다. 한편, 가족들은 유명한 점술집을 돌아다니며 아이의 생사여부를 확인하지만 이미 아이가 죽었다는 절망적인 답만 듣게 되고, 마지막으로 도사 김중산을 찾아간다.  아이의 사주를 풀어보던 김도사는 아직 아이가 살아있고, 보름 째 되는 날 범인으로부터 첫 연락이 온다고 확신한다. 보름째 되는 날, 김도사의 말대로 연락이 오고, 범인이 보낸 단서로 아이가 살아있음을 확신한 공형사는 김도사의 말을 믿게 된다. 하지만 한 달이 지나도록 수사는 진전되지 않고, 모두가 아이의 생사 보다 범인 찾기에 혈안이 된 상황 속에 공형사와 김도사 두 사람만이 아이를 살리기 위한 수사를 계속 진행하는데…","tagline":"“분명히 살아 있습니다”","genres":["범죄","드라마"],"runtime":107,"role":"Gong Gil-yong","directors":["곽경택"],"cast":[{"name":"김윤석","role":"공길용"},{"name":"유해진","role":"김중산"},{"name":"송영창","role":"은주 아버지"},{"name":"장영남","role":"은주 고모"},{"name":"정호빈","role":"서정학"},{"name":"이준혁","role":"매석환"},{"name":"이윤희","role":"수사과장"},{"name":"남문철","role":"경찰국장"}],"trailer":"https://www.youtube.com/watch?v=LnJlSavddZU","grade":"15세이상관람가","movieCd":"20148855","distributor":"(주)쇼박스"},{"id":360551,"title":"검은 사제들","date":"2015-11-05","rating":6.9,"votes":147,"poster":"https://image.tmdb.org/t/p/w500/3zYZ5hZUNHwgObdqbDYlS8l24FE.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/woz3cl1L87MsYPOLKehPVkS0FTM.jpg","stills":["https://image.tmdb.org/t/p/w500/woz3cl1L87MsYPOLKehPVkS0FTM.jpg","https://image.tmdb.org/t/p/w500/ajKZyqE3qQqThAMgmSC1T59PUK.jpg","https://image.tmdb.org/t/p/w500/pnpgIdBIeOXcwQcbk71L1RFPv17.jpg","https://image.tmdb.org/t/p/w500/mABlfQzHdsD8E1HopoDnUx1jLxh.jpg"],"overview":"2015년 서울, 뺑소니 교통사고 이후 의문의 증상에 시달리는 한 소녀. 잦은 돌출 행동으로 교단의 눈 밖에 난 김신부는 모두의 반대와 의심 속, 소녀를 구하기 위한 자신만의 계획을 준비한다. 이를 위해선 모든 자격에 부합하는 또 한 명의 사제가 필요한 상황, 모두가 기피하는 가운데 신학생인 최부제가 선택되고, 그는 김신부를 돕는 동시에 감시하라는 미션을 받게 된다. 그리고 마침내 소녀를 구할 수 있는 단 하루의 기회, 김신부와 최부제는 모두의 목숨을 잃을 수도 있는 위험한 예식을 시작하는데…","tagline":"선택된 자들이 움직이기 시작했다","genres":["미스터리","스릴러","공포"],"runtime":108,"role":"Father Kim","directors":["장재현"],"cast":[{"name":"김윤석","role":""},{"name":"강동원","role":""},{"name":"박소담","role":"영신"},{"name":"김병옥","role":"박교수"},{"name":"김의성","role":"학장신부"},{"name":"이호재","role":""},{"name":"남일우","role":"수도원장"},{"name":"손종학","role":"몬시뇰"}],"trailer":"https://www.youtube.com/watch?v=S4tBEVvSzSk","grade":"15세이상관람가","movieCd":"20145503","distributor":"(주)씨제이이엔엠"},{"id":422576,"title":"당신, 거기 있어줄래요","date":"2016-12-14","rating":7.321,"votes":56,"poster":"https://image.tmdb.org/t/p/w500/iilpspICckDIGwgm8MGufogWNDE.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/chylK86J7LV5IaCSxnqH8bbCimy.jpg","stills":["https://image.tmdb.org/t/p/w500/chylK86J7LV5IaCSxnqH8bbCimy.jpg","https://image.tmdb.org/t/p/w500/6mbsRFayszqm0zUjHTZa0UTLZqL.jpg","https://image.tmdb.org/t/p/w500/tEpkyHFivWqz1m2kZFq7bdOMlSq.jpg","https://image.tmdb.org/t/p/w500/pPnBFAIq0yH20iaMns0pyIk5aKV.jpg"],"overview":"의료 봉사 중 한 아이를 구한 외과의사 수현은 감사의 표시로 과거로 돌아갈 수 있다는 신비한 알약 열 개를 받는다. 오래전 잃은 연인 연아를 한 번만 다시 보고 싶었던 그는 알약을 삼킨 뒤 30년 전의 시간에서 젊은 자신과 마주한다. 연아와 행복한 나날을 보내던 젊은 수현에게 낯선 남자가 미래의 자신이라는 주장은 쉽게 믿기 어려운 이야기다. 하지만 두 사람만 알 수 있는 기억과 증거가 쌓이면서, 앞으로 닥칠 이별에 대한 불안이 현재의 사랑을 흔든다. 이미 살아온 시간을 지켜야 하는 수현과 아직 오지 않은 미래를 바꾸려는 수현은 같은 사람을 사랑하면서도 서로 다른 선택을 고민한다. 만남의 기회가 하나씩 줄어드는 동안 두 사람은 소중한 이들을 놓치지 않을 방법을 찾는다.","tagline":"인생을 되돌릴 10번의 기회가 주어진다면","genres":["드라마","판타지"],"runtime":110,"role":"Soo-hyun","directors":["홍지영"],"cast":[{"name":"김윤석","role":"수현"},{"name":"변요한","role":"젊은 수현"},{"name":"채서진","role":"젊은 연아"},{"name":"김상호","role":"태호"},{"name":"안세하","role":"젊은 태호"},{"name":"박혜수","role":"수아"},{"name":"김호정","role":"혜원"},{"name":"김효진","role":"일리나 "}],"trailer":"https://www.youtube.com/watch?v=E7U35rZzkg4","grade":"12세이상관람가","movieCd":"20152371","distributor":"롯데쇼핑㈜롯데엔터테인먼트"},{"id":243767,"title":"남쪽으로 튀어","date":"2013-02-07","rating":6.7,"votes":10,"poster":"https://image.tmdb.org/t/p/w500/ik7bJ98hAF2CTLMaa1U7LF2NTwR.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/xtuwUooBohoTdtrokzk6u2zO2XY.jpg","stills":["https://image.tmdb.org/t/p/w500/xtuwUooBohoTdtrokzk6u2zO2XY.jpg","https://image.tmdb.org/t/p/w500/jGjBnZmwr4M5kYrpXibH6bb5PeS.jpg","https://image.tmdb.org/t/p/w500/xwSI5SiGAOBE40fr0WY2GHT4ocA.jpg","https://image.tmdb.org/t/p/w500/AsejnVusVHJv5NpJCdF4QMcHrsC.jpg"],"overview":"못마땅한 건 안 하고, 할 말은 하는 이 시대의 갑, 최해갑 가족이 온다!  못마땅한 건 안하고, 할 말은 하며 살고 싶은 최해갑과 가족들. 너무 애쓰지 않아도, 남들과 달라도 잘 살수 있다고 믿는 그들은 행복을 찾아 남쪽 섬으로 떠난다. 그러나 평화로운 생활도 잠시, 섬을 뒤흔드는 뜻밖의 사건에 부딪히게 되는데...","tagline":"","genres":["코미디"],"runtime":121,"role":"Choi Hae-gap","directors":["임순례"],"cast":[{"name":"김윤석","role":"최해갑"},{"name":"오연수","role":"안봉희"},{"name":"한예리","role":"최민주"},{"name":"백승환","role":"최나라"},{"name":"박사랑","role":"최나래"},{"name":"김성균","role":"홍만덕"},{"name":"박진우","role":"들섬경찰1"},{"name":"김태훈","role":"민주 담임 선생님"}],"trailer":"https://www.youtube.com/watch?v=CNqKdkmKLH0","grade":"15세이상관람가","movieCd":"20125990","distributor":"롯데쇼핑㈜롯데엔터테인먼트"},{"id":437081,"title":"남한산성","date":"2017-10-03","rating":6.778,"votes":171,"poster":"https://image.tmdb.org/t/p/w500/iqvpNbgNuEnZfuuOsAIQWjdnLSZ.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/yWAixjgr2U8JQsm0zWxCbT6iqUL.jpg","stills":["https://image.tmdb.org/t/p/w500/yWAixjgr2U8JQsm0zWxCbT6iqUL.jpg","https://image.tmdb.org/t/p/w500/iRdiXWlwNQi6pNAC7w6LjYJUw45.jpg","https://image.tmdb.org/t/p/w500/JTwpOMKkrhkDB4wkdXrJg4lGMk.jpg","https://image.tmdb.org/t/p/w500/5Pqr72gmB4wDy9INacgqjkue2yg.jpg"],"overview":"1636년 겨울, 청의 대군이 조선을 침공하자 인조와 조정은 피란길마저 막힌 채 남한산성으로 들어가 포위된다. 성 밖에는 압도적인 적군이 진을 치고, 성 안에서는 추위와 굶주림이 병사와 백성들의 버틸 힘을 빼앗아 간다. 이조판서 최명길은 당장의 치욕을 견디더라도 화친을 맺어 나라와 백성의 목숨을 보전해야 한다며 협상을 주장한다. 그러나 예조판서 김상헌은 적에게 굴복하면 대의마저 무너진다며 끝까지 맞서 싸워야 한다고 임금을 설득한다. 같은 나라를 걱정하면서도 정반대의 길을 내놓는 신하들 사이에서 인조는 결정을 미루고, 청의 요구는 갈수록 거세진다. 성벽을 지키는 이들의 하루가 무거워질수록, 조정 안에서는 무엇을 버려야 무엇을 지킬 수 있는지를 두고 처절한 논쟁이 이어진다.","tagline":"나라의 운명이 그곳에 갇혔다","genres":["전쟁","드라마","역사","액션"],"runtime":140,"role":"Kim Sang-heon","directors":["황동혁"],"cast":[{"name":"이병헌","role":"최명길"},{"name":"김윤석","role":""},{"name":"박해일","role":"인조"},{"name":"고수","role":"서날쇠"},{"name":"박희순","role":""},{"name":"조우진","role":""},{"name":"허성태","role":"용골대"},{"name":"곽자형","role":"덩치"}],"trailer":"https://www.youtube.com/watch?v=DNplhSG1LoI","grade":"15세이상관람가","movieCd":"20165450","distributor":"(주)씨제이이엔엠"},{"id":437103,"title":"1987","date":"2017-12-27","rating":7.977,"votes":192,"poster":"https://image.tmdb.org/t/p/w500/mO55nkEFrI2EVdjxx0asaOGtHfa.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/x374Bfdif3VUq8zqk8BrYD0ePOF.jpg","stills":["https://image.tmdb.org/t/p/w500/x374Bfdif3VUq8zqk8BrYD0ePOF.jpg","https://image.tmdb.org/t/p/w500/no875UXrxLQhjITs2SC9OOCn94M.jpg","https://image.tmdb.org/t/p/w500/3i7E4wfePUC4OVfUe0uRLyZvXtU.jpg","https://image.tmdb.org/t/p/w500/wjWryfnORJksrNugNYtoy3AgKfP.jpg"],"overview":"1987년 1월, 경찰 조사를 받던 스물두 살 대학생이 숨지자 대공수사 책임자 박처장은 사건을 조용히 끝내려 한다. 시신을 화장하라는 요구에 당직 검사가 제동을 걸고 부검을 추진하면서, 감추려던 흔적들이 바깥으로 드러나기 시작한다. 경찰은 단순한 쇼크사라는 발표를 이어 가지만 취재에 나선 기자는 설명과 맞지 않는 증언과 기록을 붙잡는다. 교도소 안에서 다른 사실을 접한 교도관 한병용은 수배 중인 재야인사에게 소식을 전하기 위해 조카 연희에게 위험한 부탁을 한다. 각자의 자리에서 생활하던 사람들은 이 일을 외면하면 무엇이 지워지는지 알게 되고, 작은 전달 하나에도 자신의 안전을 걸어야 한다. 한 학생의 죽음을 묻으려는 힘 앞에서 서로 얼굴도 모르는 이들의 선택이 이어진다.","tagline":"모두가 뜨거웠던 그해","genres":["드라마","역사","스릴러"],"runtime":129,"role":"Park Cheo-won","directors":["장준환"],"cast":[{"name":"김윤석","role":""},{"name":"하정우","role":""},{"name":"유해진","role":""},{"name":"김태리","role":"연희"},{"name":"이희준","role":"윤상삼 기자 "},{"name":"박희순","role":""},{"name":"서현우","role":"이검사"},{"name":"박지환","role":"황경위"}],"trailer":"https://www.youtube.com/watch?v=eTzBIH51Irc","grade":"15세이상관람가","movieCd":"20170590","distributor":"(주)씨제이이엔엠"},{"id":544627,"title":"암수살인","date":"2018-10-03","rating":6.6,"votes":98,"poster":"https://image.tmdb.org/t/p/w500/j2DhCOOfTv3xCLELreArzea9tRJ.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/9p0vq4f44SioluXmb6JhuS3Gi6t.jpg","stills":["https://image.tmdb.org/t/p/w500/9p0vq4f44SioluXmb6JhuS3Gi6t.jpg","https://image.tmdb.org/t/p/w500/dHaPHVld0E81B2wPtfnpVJRbUgg.jpg","https://image.tmdb.org/t/p/w500/owIEv95ChmHHmdB5z4Wxj0BkApG.jpg","https://image.tmdb.org/t/p/w500/90imn64mhsueiVbgPrLfJQfzBaN.jpg"],"overview":"살인 혐의로 수감된 강태오는 형사 김형민을 불러 자신이 저지른 다른 살인들이 있다며 일곱 건의 목록을 건넨다. 신고도 시신도 수사 기록도 없는 사건들이지만, 형민은 그의 자백에 실제 범행의 흔적이 담겨 있다고 직감한다. 아무도 찾지 않았던 피해자의 행적을 따라가기 시작한 그는 태오의 말 한마디와 희미한 단서를 붙들고 현장을 되짚는다. 그러나 태오는 진실과 거짓을 섞어 내놓으며 형민을 시험하고, 진술을 확인할 증거는 좀처럼 모습을 드러내지 않는다. 주변의 의심에 더해 공소시효까지 다가오자, 형민은 범인의 말을 믿어 수사하면서도 끝까지 의심해야 하는 모순에 놓인다. 살인자의 의도가 무엇이든 잊힌 죽음을 방치할 수 없는 형사는, 자백 속에서 피해자에게 이어지는 길을 찾는다.","tagline":"7개의 살인 자백. 신고도 시체도 수사도 없다","genres":["범죄","드라마"],"runtime":109,"role":"Kim Hyeong-min","directors":["김태균"],"cast":[{"name":"김윤석","role":"김형민"},{"name":"주지훈","role":""},{"name":"문정희","role":""},{"name":"진선규","role":""},{"name":"이유준","role":"박사장"},{"name":"김종수","role":"마수대장"},{"name":"권회수","role":"동구 형사4"},{"name":"허진","role":"지희 할매"}],"trailer":"https://www.youtube.com/watch?v=y56z6DcQVww","grade":"15세이상관람가","movieCd":"20179189","distributor":"(주)쇼박스"},{"id":571632,"title":"미성년","date":"2019-04-11","rating":7.551,"votes":39,"poster":"https://image.tmdb.org/t/p/w500/b9Aecthdwlo1xvzg2dp6lCruCcj.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/kgVdkAIsYiqwpgKawSv6srtzlFF.jpg","stills":["https://image.tmdb.org/t/p/w500/kgVdkAIsYiqwpgKawSv6srtzlFF.jpg","https://image.tmdb.org/t/p/w500/eS0fHqhASRrHYYsMCMQdfTBXIwD.jpg","https://image.tmdb.org/t/p/w500/psStLwH52PYf1UQvos9OmYYWWlI.jpg","https://image.tmdb.org/t/p/w500/2j1lXjyRPIWeIEeN7YMOjj1U8j0.jpg"],"overview":"같은 학교 2학년 주리와 윤아가 학교 옥상에서 만났다. 최근 주리의 아빠 대원과 윤아의 엄마 미희 사이에 벌어진 일을 알게 된 두 사람. 이 상황이 커지는 것을 막고 싶은 주리는 어떻게든 엄마 영주 몰래 수습해보려 하지만 윤아는 어른들 일에는 관심 없다며 엮이지 않으려 한다. 그 때, 떨어진 주리의 핸드폰을 뺏어든 윤아는 영주의 전화를 받아 그 동안 감춰왔던 엄청난 비밀을 폭로해 버리고, 이를 본 주리는 멘붕에 빠지게 되는데…","tagline":"너 때문에 우리집은 지옥이다","genres":["드라마"],"runtime":95,"role":"Kwon Dae-won","directors":["김윤석"],"cast":[{"name":"염정아","role":"영주"},{"name":"김소진","role":"미희"},{"name":"김혜준","role":"주리"},{"name":"박세진","role":"윤아"},{"name":"김윤석","role":"대원"},{"name":"김희원","role":"김선생"},{"name":"이희준","role":"박서방"},{"name":"염혜란","role":"옆산모 엄마"}],"trailer":"https://www.youtube.com/watch?v=v-USFKugrHA","grade":"15세이상관람가","movieCd":"20180825","distributor":"(주)쇼박스"},{"id":607845,"title":"바이러스","date":"2025-05-07","rating":6.933,"votes":15,"poster":"https://image.tmdb.org/t/p/w500/rbWdnNmnSr46Z5Wk2zYG0AWICO7.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/zwFD32lmTDFLfwjCH4RvotH6LaP.jpg","stills":["https://image.tmdb.org/t/p/w500/zwFD32lmTDFLfwjCH4RvotH6LaP.jpg","https://image.tmdb.org/t/p/w500/ipZr30nOQufbwfLNbzZD9HUJiJC.jpg","https://image.tmdb.org/t/p/w500/uJOsKpb3pCFCrC18jLvtdRH7Bkc.jpg","https://image.tmdb.org/t/p/w500/ngYzx1onKC9H8zS6A8CDThHYbBg.jpg"],"overview":"기력도, 의욕도, 연애 세포도 바닥난 일상을 보내고 있는 번역가 택선. 첫 만남에 청혼까지 하는 모쏠 연구원 수필과의 엉망진창 소개팅 다음 날, 갑자기 세상이 온통 핑크빛으로 물든다. 괜스레 웃음이 나고, 거들떠보지도 않던 화려한 원피스에 눈이 가고, 매일 같이 울리는 동창 연우의 영업용 단체문자도 그저 사랑스럽기만 하다. 하지만 자신이 치사율 100%의 톡소 바이러스에 감염되었다는 소식과 함께 유일하게 치료제를 만들 수 있는 연구원 이균과 만난 택선은 이 모든 변화가 바이러스의 증상 때문이라는 것을 알게 되고 예기치 못한 여정을 시작하는데...","tagline":"감염된 순간, 사랑에 빠진다","genres":["드라마"],"runtime":98,"role":"Lee Gyun","directors":["강이관"],"cast":[{"name":"배두나","role":"옥택선"},{"name":"김윤석","role":"이균"},{"name":"장기하","role":"김연우"},{"name":"문성근","role":"성교수"},{"name":"김희원","role":"연구소장"},{"name":"오현경","role":"영희"},{"name":"민진웅","role":"정훈"},{"name":"염혜란","role":"염씨"}],"trailer":"https://www.youtube.com/watch?v=vC1nZfIbpB8","grade":"12세이상관람가","movieCd":"20194912","distributor":"(주)바이포엠스튜디오"},{"id":607844,"title":"모가디슈","date":"2021-07-28","rating":7.1,"votes":223,"poster":"https://image.tmdb.org/t/p/w500/oeu5TgAd0MrHplBIvCFpt9AIEBm.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/xbpSvvbd064qT7NAVWMeL7zsl4J.jpg","stills":["https://image.tmdb.org/t/p/w500/xbpSvvbd064qT7NAVWMeL7zsl4J.jpg","https://image.tmdb.org/t/p/w500/jLPmdSG4D0k5YwkMXm1noJIZhzb.jpg","https://image.tmdb.org/t/p/w500/5lxs92IwlmU9m2tzHL05pqxZsht.jpg","https://image.tmdb.org/t/p/w500/3zpVRXBswrbKQQIXHDqmR3gpH0h.jpg"],"overview":"유엔 가입을 위해 외교전을 벌이던 시기, 소말리아의 수도 모가디슈에서도 남북 대사관은 상대보다 먼저 지지를 얻으려 경쟁한다. 한국 대사 한신성과 북한 대사 림용수가 서로를 견제하는 사이, 정부군과 반군의 충돌로 도시의 일상은 무너진다. 통신이 끊기고 공항으로 가는 길마저 막히자 외교관들과 가족들은 본국의 도움도 기대하기 어려운 채 고립된다. 반군의 습격으로 머물 곳을 잃은 북한 대사관 일행이 한국 대사관을 찾아오면서, 오랫동안 적으로 대하던 이들은 한 지붕 아래 몸을 숨긴다. 밖의 총탄을 피해야 하지만 서로에 대한 의심과 돌아간 뒤의 처지를 둘러싼 두려움은 쉽게 사라지지 않는다. 안전을 보장받을 수 없는 도시에서 이들에게 남은 목표는 모두 함께 살아서 빠져나가는 것이다.","tagline":"고립된 도시, 목표는 탈출","genres":["액션","스릴러","드라마"],"runtime":121,"role":"Ambassador Han Shin-sung","directors":["류승완"],"cast":[{"name":"김윤석","role":"한신성 대사"},{"name":"조인성","role":"강대진 참사관"},{"name":"허준호","role":"림용수 대사"},{"name":"구교환","role":"태준기 참사관"},{"name":"김소진","role":"김명희"},{"name":"정만식","role":"공수철 서기관"},{"name":"김재화","role":"조수진 사무원"},{"name":"박경혜","role":"박지은 사무원"}],"trailer":"https://www.youtube.com/watch?v=uDyM8zmhQtc","grade":"15세이상관람가","movieCd":"20204117","distributor":"롯데컬처웍스(주)롯데엔터테인먼트"},{"id":660360,"title":"노량: 죽음의 바다","date":"2023-12-20","rating":6.489,"votes":188,"poster":"https://image.tmdb.org/t/p/w500/WqgLrAbPnEfgn7WP7J2IvL1Z9V.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/ksZTspehDCC4PCZN8ci31pFT6yp.jpg","stills":["https://image.tmdb.org/t/p/w500/ksZTspehDCC4PCZN8ci31pFT6yp.jpg","https://image.tmdb.org/t/p/w500/cPhOV6Hkd5aSqlU1TGCZUqUlSox.jpg","https://image.tmdb.org/t/p/w500/2orm8u7wWMbEhjeoDjaNfQcC7RG.jpg","https://image.tmdb.org/t/p/w500/tguQ1RfV448jD8LHf6dFXGYT9IL.jpg"],"overview":"임진왜란 발발로부터 7년이 지난 1598년 12월. 이순신은 왜군의 수장이던 도요토미 히데요시가 갑작스럽게 사망한 뒤 왜군들이 조선에서 황급히 퇴각하려 한다는 것을 알게 된다. 왜군을 완벽하게 섬멸하는 것이 이 전쟁을 올바르게 끝나는 것이라 생각한 이순신은 명나라와 조명연합함대를 꾸려 왜군의 퇴각로를 막고 적들을 섬멸하기로 결심한다. 하지만 왜군의 뇌물 공세에 넘어간 명나라 도독 진린은 왜군에게 퇴로를 열어주려 하고, 설상가상으로 왜군 수장인 시마즈의 살마군까지 왜군의 퇴각을 돕기 위해 노량으로 향하는데…","tagline":"전쟁을 끝낼 최후의 전투","genres":["전쟁","액션","역사","드라마"],"runtime":152,"role":"Admiral Yi Sun-Shin","directors":["김한민"],"cast":[{"name":"김윤석","role":"이순신"},{"name":"백윤식","role":"시마즈"},{"name":"정재영","role":"진린"},{"name":"허준호","role":"등자룡"},{"name":"김성규","role":"준사"},{"name":"이규형","role":"아리마"},{"name":"이무생","role":"고니시"},{"name":"최덕문","role":"송희립"}],"trailer":"https://www.youtube.com/watch?v=HPRkiVU39I4","grade":"12세이상관람가","movieCd":"20203702","distributor":"롯데컬처웍스(주)롯데엔터테인먼트"}],"boxOffice":{"date":"20261223","entries":[{"movieCd":"20247221","rank":4,"audience":4364,"total":1387269}]},"complete":true};</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const fmtDate = (d) => d.replaceAll('-', '.');
+const score = (f) => (f.votes ? `평점 ${f.rating.toFixed(1)}` : '평점 없음');
+const poster = (f) => f.poster
+  ? `<img src="${esc(f.poster)}" alt="${esc(f.title)} 포스터" loading="lazy">`
+  : `<span class="missing">${esc(f.title)}<br>포스터 없음</span>`;
+
+const card = (f) => `
+  <button type="button" data-id="${f.id}" aria-haspopup="dialog">
+    <span class="poster">${poster(f)}</span>
+  </button>
+  <h3>${esc(f.title)}</h3>
+  <p class="meta"><span>${fmtDate(f.date)}</span><b>${score(f)}</b></p>`;
+
+let data;
+const byRating = (a, b) => b.rating - a.rating || b.votes - a.votes;
+
+function renderGrid() {
+  const squash = (s) => s.replace(/\s/g, '').toLowerCase();
+  const word = squash($('search').value);
+  const order = {
+    new: (a, b) => b.date.localeCompare(a.date),
+    old: (a, b) => a.date.localeCompare(b.date),
+    // 평가가 없는 작품은 뒤로
+    rating: (a, b) => (b.votes >= 30) - (a.votes >= 30) || byRating(a, b),
+  }[$('sort').value];
+  const list = data.films
+    .filter((f) => squash([f.title, ...f.directors, ...f.cast.map((c) => c.name), ...f.genres].join('|')).includes(word))
+    .sort(order);
+  $('grid').innerHTML = list.map((f) => `<article class="card">${card(f)}</article>`).join('');
+  $('count').textContent = list.length
+    ? `${list.length}편`
+    : '검색 결과가 없습니다. 다른 제목이나 감독, 배우 이름으로 검색해 보세요.';
+}
+
+function renderHero() {
+  const f = [...data.films].filter((x) => x.backdrop && x.votes >= 30).sort(byRating)[0];
+  if (!f) return;
+  $('scope').innerHTML = `
+    <img src="${esc(f.backdrop)}" alt="영화 ${esc(f.title)}의 장면">
+    <div class="subtitle">
+      <q>${esc(f.tagline || f.title)}</q>
+      <button type="button" data-id="${f.id}" aria-haspopup="dialog">${esc(f.title)} 자세히 보기</button>
+    </div>`;
+}
+
+function renderBoxOffice() {
+  const box = data.boxOffice;
+  if (!box) {
+    $('boxoffice').textContent = 'KOBIS 상영 정보를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.';
+    return;
+  }
+  const day = `${box.date.slice(4, 6)}월 ${box.date.slice(6)}일`;
+  $('boxoffice').textContent = box.entries.length
+    ? `${day} 박스오피스: ` + box.entries.map((e) => `${data.films.find((f) => f.movieCd === e.movieCd).title} ${e.rank}위`).join(', ')
+    : `${day} 박스오피스 10위 안에는 김윤석 주연작이 없습니다.`;
+}
+
+function openFilm(id) {
+  const f = data.films.find((x) => x.id === id);
+  const b = data.boxOffice?.entries.find((e) => e.movieCd === f.movieCd);
+  const facts = [
+    `개봉 ${fmtDate(f.date)}`,
+    f.votes ? `${score(f)} (${f.votes.toLocaleString()}명)` : score(f),
+    f.runtime ? `${f.runtime}분` : '',
+    f.genres.join(', '),
+    f.grade,
+    f.distributor ? `배급 ${f.distributor}` : '',
+    b ? `${Number(data.boxOffice.date.slice(4, 6))}월 ${Number(data.boxOffice.date.slice(6))}일 ${b.rank}위, 누적 ${b.total.toLocaleString()}명` : '',
+  ].filter(Boolean);
+  $('detail').innerHTML = `
+    <div class="detail">
+      <span class="poster">${poster(f)}</span>
+      <div>
+        <h2 id="modal-title">${esc(f.title)}</h2>
+        <p class="facts">${facts.map((x) => `<span>${esc(x)}</span>`).join('')}</p>
+        <h3>줄거리</h3>
+        <p>${esc(f.overview || '등록된 한국어 줄거리가 없습니다.')}</p>
+        <h3>감독</h3>
+        <p>${esc(f.directors.join(', ') || '정보 없음')}</p>
+        <h3>배우</h3>
+        <ul class="cast">${f.cast.map((c) => `<li>${esc(c.name)}<span>${esc(c.role)}</span></li>`).join('')}</ul>
+        ${f.trailer ? `<h3><a href="${esc(f.trailer)}" target="_blank" rel="noopener">예고편 보기 (YouTube)</a></h3>` : ''}
+        ${f.stills.length ? `<h3>장면</h3><div class="stills">${f.stills.map((s) => `<img src="${esc(s)}" alt="${esc(f.title)} 장면" loading="lazy">`).join('')}</div>` : ''}
+      </div>
+    </div>`;
+  $('modal').showModal();
+  $('modal').scrollTop = 0;
+}
+
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-id]');
+  if (button) openFilm(Number(button.dataset.id));
+  if (e.target === $('modal') || e.target.closest('.close')) $('modal').close();
+});
+$('search').addEventListener('input', () => data && renderGrid());
+$('sort').addEventListener('change', () => data && renderGrid());
+
+async function load() {
+  $('status').textContent = '영화 정보를 불러오는 중입니다.';
+  try {
+    // 공유용 파일(share.html)은 정보가 파일 안에 들어 있습니다.
+    if (window.FILMS) {
+      data = window.FILMS;
+    } else {
+      const res = await fetch('/api/films');
+      if (!res.ok) throw new Error();
+      data = await res.json();
+    }
+  } catch {
+    $('status').innerHTML = '영화 정보를 불러오지 못했습니다. 서버가 켜져 있는지 확인해 주세요.<button type="button" id="retry">다시 불러오기</button>';
+    $('retry').onclick = load;
+    return;
+  }
+  $('status').textContent = '';
+  $('top').innerHTML = data.films.filter((f) => f.votes >= 30).sort(byRating).slice(0, 6)
+    .map((f, i) => `<li class="card"><span class="rank">${i + 1}</span>${card(f)}</li>`).join('');
+  renderHero();
+  renderBoxOffice();
+  renderGrid();
+}
+load();
+</script>
+</body>
+</html>
