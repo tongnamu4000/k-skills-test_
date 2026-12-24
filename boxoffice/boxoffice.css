@@ -62,3 +62,32 @@
 #box #banner { margin-bottom: 40px; }
 #box .banner-box { position: relative; border-radius: 20px; overflow: hidden; }
 #box .banner-toggle { position: absolute; top: 12px; left: 12px; z-index: 1; font-size: 13px; padding: 5px 12px; border-radius: 999px; background: rgb(12 26 33 / .45); border: 1px solid rgb(255 255 255 / .25); backdrop-filter: blur(10px); }
+
+/* 실시간 예매율 영역 */
+#rank3d { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 8vw, 112px) clamp(16px, 4vw, 48px) 0; line-height: 1.6; }
+#rank3d h2 { font-size: clamp(30px, 5vw, 52px); }
+#rank3d .note, #rank3d .hint, #rank3d .source { color: var(--fog); }
+#rank3d .hint, #rank3d .source { font-size: 13px; padding: 4px 10px; }
+#rank3d .panel { background: var(--deck); border-radius: 6px; padding: 14px 8px 8px; margin-top: 20px; }
+#rank3d .bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px; }
+#rank3d h3 { font: 600 16px "IBM Plex Sans KR", sans-serif; }
+#rank3d button { font: inherit; color: inherit; cursor: pointer; background: var(--sea); border: 1px solid #3d5e6a; border-radius: 4px; padding: 5px 12px; }
+#rank3d button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--sea); }
+#rank3d .plot3d { height: 540px; }
+#rank3d ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 4px 24px; padding: 8px 10px; font-size: 14px; }
+#rank3d li b { display: inline-block; min-width: 3em; color: var(--lamp); }
+#rank3d li span { color: var(--fog); }
+#rank3d .plot2d { height: 520px; }
+#rank3d details { margin-top: 18px; }
+#rank3d summary { cursor: pointer; color: var(--lamp); }
+#rank3d .wrap { overflow-x: auto; }
+#rank3d table { width: 100%; min-width: 760px; border-collapse: collapse; margin-top: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+#rank3d th, #rank3d td { padding: 8px 10px; border-bottom: 1px solid #2e4a55; text-align: right; }
+#rank3d .left { text-align: left; }
+@media (max-width: 640px) { #rank3d .plot3d { height: 360px; } }
+
+/* 예매 버튼 */
+#bo-modal .book { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+#bo-modal .book a { padding: 10px 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .3); color: var(--screen); text-decoration: none; font-weight: 500; }
+#bo-modal .book a:first-child { background: var(--screen); border-color: var(--screen); color: #1d2620; }
+#box button.title { background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-underline-offset: 4px; }

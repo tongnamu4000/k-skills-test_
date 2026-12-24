@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영화 상세</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; }
+  body { color: var(--screen); font: 400 16px/1.7 var(--body); word-break: keep-all; }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main class="movie-page">
+  <a href="./#rank3d">← 예매 순위로 돌아가기</a>
+  <div id="movie" aria-live="polite"><p class="glass">영화 정보를 불러오는 중입니다.</p></div>
+</main>
+<script src="theme.js"></script>
+<script>
+(async () => {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const num = (n) => n.toLocaleString('ko-KR');
+  const box = document.getElementById('movie');
+  const code = new URLSearchParams(location.search).get('code') ?? '';
+  const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
+  let m;
+  try {
+    if (!/^\w{8}$/.test(code)) throw new Error();
+    m = await get(`/api/movie/${code}`);
+  } catch {
+    box.innerHTML = '<p class="glass">영화 정보를 불러오지 못했습니다. 예매 순위에서 영화를 다시 눌러 주세요.</p>';
+    return;
+  }
+  document.title = `${m.title} - 상세 정보`;
+  const q = encodeURIComponent(`${m.title} 예매`);
+  box.innerHTML = `
+    <section class="glass movie-head">
+      <div>${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)} 포스터">` : '<p>포스터 없음</p>'}</div>
+      <div>
+        <h1>${esc(m.title)}</h1>
+        <p>${esc([m.openDt && `개봉 ${m.openDt}`, m.runtime && `${m.runtime}분`, m.genres.join(', '), m.grade, m.nations.join(', ')].filter(Boolean).join(' / '))}</p>
+        <div class="stats" id="stats"></div>
+        <div class="book">
+          <a class="main" href="https://search.naver.com/search.naver?query=${q}" target="_blank" rel="noopener">네이버에서 이 영화 예매하기</a>
+          <a href="https://www.megabox.co.kr/booking" target="_blank" rel="noopener">메가박스</a>
+          <a href="https://www.lottecinema.co.kr/NLCHS" target="_blank" rel="noopener">롯데시네마</a>
+          <a href="https://cgv.co.kr/" target="_blank" rel="noopener">CGV</a>
+        </div>
+        <p style="margin-top:10px;font-size:13px;color:var(--fog)">극장 사이트에서는 영화를 다시 골라 주세요.</p>
+      </div>
+    </section>
+    <section class="glass"><h2>줄거리</h2><p>${esc(m.overview || '등록된 한국어 줄거리가 없습니다.')}</p>
+      <h2 style="margin-top:24px">감독</h2><p>${esc(m.directors.join(', ') || '정보 없음')}</p>
+      <h2 style="margin-top:24px">배우</h2><p>${esc(m.actors.join(', ') || '정보 없음')}</p></section>
+    <section class="glass" id="trailer" hidden><h2>예고편</h2><div></div></section>
+    <section class="glass news"><h2>최신 뉴스</h2><ul id="news"><li>뉴스를 불러오는 중입니다.</li></ul></section>`;
+
+  get('/api/reservation').then(({ movies }) => {
+    const r = movies.find((x) => x.code === code);
+    if (r) document.getElementById('stats').innerHTML = [['예매 순위', `${r.rank}위`], ['예매율', `${r.share}%`], ['예매 관객', `${num(r.count)}명`], ['누적 관객', `${num(r.totalCount)}명`]]
+      .map(([k, v]) => `<p>${k}<b>${v}</b></p>`).join('');
+  }).catch(() => {});
+
+  if (m.tmdbId) get(`/api/trailer/${m.tmdbId}`).then(({ video }) => {
+    if (!video) return;
+    const el = document.getElementById('trailer');
+    el.hidden = false;
+    el.querySelector('div').innerHTML = `<iframe src="https://www.youtube.com/embed/${video.key}" title="${esc(video.name)}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <p style="margin-top:10px"><a href="https://www.youtube.com/watch?v=${video.key}" target="_blank" rel="noopener">재생이 안 되면 YouTube에서 보기</a></p>`;
+  }).catch(() => {});
+
+  get(`/api/news?title=${encodeURIComponent(m.title)}`).then(({ items }) => {
+    document.getElementById('news').innerHTML = items.length
+      ? items.map((n) => `<li><a href="${esc(/^https?:/.test(n.url) ? n.url : '#')}" target="_blank" rel="noopener">${esc(n.title)}</a><p>${esc(n.description)}</p><small>${esc([n.press, n.date && new Date(n.date).toLocaleDateString('ko-KR')].filter(Boolean).join(', '))}</small></li>`).join('')
+      : '<li>관련 뉴스를 찾지 못했습니다.</li>';
+  }).catch(() => { document.getElementById('news').innerHTML = '<li>뉴스를 불러오지 못했습니다.</li>'; });
+})();
+</script>
+</body>
+</html>

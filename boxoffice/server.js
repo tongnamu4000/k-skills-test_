@@ -16,6 +16,8 @@ if (!TMDB_API_KEY || !KOBIS_API_KEY) {
 }
 
 const { findNews } = require('./news');
+const { getReservations } = require('./reservation-data');
+const { findMovie } = require('./movie-data');
 
 const PORT = Number(process.env.BOXOFFICE_PORT) || 3001;
 
@@ -144,7 +146,12 @@ async function findProviders(tmdbId) {
 let pending = null;
 const getWeek = () => (pending ??= loadWeek().finally(() => (pending = null)));
 
-const ASSETS = { '/banner.js': 'text/javascript', '/boxoffice.js': 'text/javascript', '/boxoffice.css': 'text/css' };
+const ASSETS = { '/banner.js': 'text/javascript', '/boxoffice.js': 'text/javascript', '/boxoffice.css': 'text/css', '/reservation.js': 'text/javascript', '/theme.css': 'text/css', '/theme.js': 'text/javascript', '/movie.html': 'text/html' };
+// ECharts는 설치한 패키지의 파일을 그대로 보냅니다(npm install).
+const VENDOR = {
+  '/echarts.min.js': 'echarts/dist/echarts.min.js',
+  '/echarts-gl.min.js': 'echarts-gl/dist/echarts-gl.min.js',
+};
 
 function send(res, status, type, body) {
   res.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff' });
@@ -159,6 +166,14 @@ async function handle(req, res) {
       send(res, 200, 'text/html', await fs.readFile(path.join(__dirname, 'index.html')));
     } else if (Object.hasOwn(ASSETS, route)) {
       send(res, 200, ASSETS[route], await fs.readFile(path.join(__dirname, route.slice(1))));
+    } else if (Object.hasOwn(VENDOR, route)) {
+      send(res, 200, 'text/javascript', await fs.readFile(path.join(__dirname, '..', 'node_modules', VENDOR[route])));
+    } else if (/^\/api\/movie\/\w{8}$/.test(route)) {
+      const movie = await findMovie(route.split('/').pop());
+      if (!movie) return send(res, 404, 'text/plain', '찾을 수 없습니다.');
+      send(res, 200, 'application/json', JSON.stringify(movie));
+    } else if (route === '/api/reservation') {
+      send(res, 200, 'application/json', JSON.stringify(await getReservations()));
     } else if (route === '/api/week') {
       send(res, 200, 'application/json', JSON.stringify(await getWeek()));
     } else if (/^\/api\/trailer\/\d+$/.test(route)) {

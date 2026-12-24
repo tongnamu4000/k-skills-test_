@@ -1,5 +1,22 @@
+# 비밀 정보
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 설치한 패키지
 node_modules/
+
+# 다시 만들 수 있는 파일
 share.html
 pages/
+
+# 내 PC 전용 설정, 기록
 .claude/
+.vscode/
+.idea/
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -33,6 +33,7 @@ document.body.insertAdjacentHTML('beforeend', `
     <h2 id="bo-modal-title"></h2>
     <button type="button" id="bo-close">닫기</button>
   </div>
+    <div class="book" id="bo-book"></div>
   <div id="player"></div>
   <p id="trailer-note" role="status"></p>
   <section id="providers" aria-live="polite"></section>
@@ -177,6 +178,13 @@ async function showNews(movie, current) {
 }
 
 async function openTrailer(movie) {
+  const query = encodeURIComponent(`${movie.title} 예매`);
+  $('bo-book').innerHTML = [
+    ['네이버에서 이 영화 예매하기', `https://search.naver.com/search.naver?query=${query}`],
+    ['메가박스', 'https://www.megabox.co.kr/booking'],
+    ['롯데시네마', 'https://www.lottecinema.co.kr/NLCHS'],
+    ['CGV', 'https://cgv.co.kr/'],
+  ].map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join('');
   const current = ++request;
   showNews(movie, current);
   if (!movie.tmdbId) {

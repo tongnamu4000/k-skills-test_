@@ -12,8 +12,14 @@ const path = require('node:path');
   const html = await fs.readFile(path.join(__dirname, 'index.html'), 'utf8');
   // 박스오피스 영역은 서버가 필요해 공유용 파일에서는 뺍니다.
   const solo = html.replace(/<!-- box:start -->[\s\S]*?<!-- box:end -->\n?/g, '');
+  const read = (f) => fs.readFile(path.join(__dirname, 'boxoffice', f), 'utf8');
+  const css = await read('theme.css');
+  const js = await read('theme.js');
   const json = JSON.stringify(data).replaceAll('<', '\\u003c');
-  const out = solo.replace('<script>', () => `<script>window.FILMS = ${json};</script>\n<script>`);
+  const out = solo
+    .replace('<link rel="stylesheet" href="theme.css">', () => `<style>${css}</style>`)
+    .replace('<script src="theme.js"></script>', () => `<script>${js}</script>`)
+    .replace('<script>', () => `<script>window.FILMS = ${json};</script>\n<script>`);
   await fs.writeFile(path.join(__dirname, 'share.html'), out);
   console.log(`share.html 저장 완료 (${data.films.length}편)`);
 })().catch((err) => {

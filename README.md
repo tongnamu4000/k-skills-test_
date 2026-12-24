@@ -11,6 +11,7 @@
 Node 20.12 이상이 필요합니다. `.env.example`을 `.env`로 복사해 키를 넣고 실행하세요.
 
 ```
+npm install
 node server.js
 ```
 

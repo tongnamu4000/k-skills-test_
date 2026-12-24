@@ -6,7 +6,7 @@
 <title>김윤석 주연작 상영관</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Song+Myung&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --sea: #0c1a21;
@@ -25,18 +25,32 @@
   :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
   h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.2; }
 
-  /* 시네마스코프 첫 화면 */
-  .hero { padding-top: 20px; }
+  /* 첫 화면: 3D 캐러셀 */
+  .hero { padding-top: 20px; overflow: hidden; background: radial-gradient(90% 60% at 50% 45%, #1d3a46, var(--sea) 75%); }
   .masthead { padding: 0 var(--edge) 18px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; }
   h1 { font-size: clamp(44px, 9vw, 120px); }
   .masthead p { max-width: 30em; color: var(--fog); padding-bottom: .6em; }
-  .scope { position: relative; aspect-ratio: 2.39 / 1; min-height: 260px; max-height: 76vh; width: 100%; background: var(--deck); overflow: hidden; }
-  .scope img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; display: block; }
-  .scope::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(4 10 13 / .88)); }
-  .subtitle { position: absolute; z-index: 1; left: 0; right: 0; bottom: 6%; padding: 0 var(--edge); text-align: center; text-shadow: 0 1px 3px #000, 0 0 12px #000; animation: subtitle .9s .5s both; }
-  .subtitle q { display: block; font: 500 clamp(17px, 2.4vw, 28px)/1.5 var(--body); quotes: none; }
+  .masthead p { max-width: 30em; color: var(--fog); padding-bottom: .6em; }
+  .scope { --w: min(68vw, 760px, 74vh); --h: calc(var(--w) * 9 / 16); position: relative; min-height: 200px; touch-action: pan-y; user-select: none; }
+  .stage { position: relative; height: calc(var(--h) * 1.28); perspective: 1600px; perspective-origin: 50% 40%; cursor: grab; }
+  .stage.dragging { cursor: grabbing; }
+  .ring { position: absolute; top: calc(var(--h) * .06); left: calc(50% - var(--w) / 2); width: var(--w); height: var(--h); transform-style: preserve-3d; transition: transform .95s cubic-bezier(.2, .75, .2, 1); }
+  .stage.dragging .ring { transition: none; }
+  .slide { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 10px; background: var(--deck); cursor: pointer; backface-visibility: hidden; filter: brightness(.55) saturate(.8); transition: filter .7s, box-shadow .7s;
+    -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgb(0 0 0 / .32)); }
+  .slide img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; pointer-events: none; }
+  .slide.front { filter: none; box-shadow: 0 0 0 2px var(--lamp), 0 0 46px rgb(240 164 58 / .55), 0 0 130px rgb(240 164 58 / .28); }
+  /* 앞 장면 위로 빛이 한 번 훑고 지나갑니다 */
+  .slide::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 38%, rgb(255 236 200 / .4) 50%, transparent 62%) no-repeat; background-size: 250% 100%; background-position: 150% 0; pointer-events: none; }
+  .slide.front::after { animation: sheen 1.5s .55s ease-out; }
+  @keyframes sheen { from { background-position: 150% 0; } to { background-position: -80% 0; } }
+  .subtitle { min-height: 6.2em; padding: 4px var(--edge) 0; text-align: center; }
+  .subtitle q { display: block; font: 500 clamp(17px, 2.4vw, 28px)/1.5 var(--body); quotes: none; animation: subtitle .8s both; }
   .subtitle button { margin-top: 6px; background: none; border: 0; color: var(--lamp); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
   @keyframes subtitle { from { opacity: 0; } }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 10px; padding-top: 10px; }
+  .controls button { min-width: 48px; height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #3d5e6a; background: rgb(20 41 50 / .8); cursor: pointer; }
+  .controls button:hover { border-color: var(--lamp); }
 
   section { padding: clamp(48px, 7vw, 96px) var(--edge) 0; }
   h2 { font-size: clamp(30px, 4vw, 48px); }
@@ -83,21 +97,22 @@
   footer { margin-top: 96px; padding: 28px var(--edge) 48px; border-top: 1px solid #23404b; color: var(--fog); font-size: 13px; }
 
   @media (max-width: 640px) {
-    .scope { aspect-ratio: 4 / 3; }
+    .scope { --w: 76vw; }
     .detail { grid-template-columns: 1fr; padding: 20px; }
     .detail .poster { width: 60%; justify-self: center; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .ring, .slide { transition: none !important; } }
 </style>
 <!-- box:start -->
 <link rel="stylesheet" href="/boxoffice.css">
 <!-- box:end -->
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header class="hero">
   <div class="masthead">
     <h1>배우 김윤석</h1>
-    <p>주연작 가운데 오늘 밤 볼 영화를 골라 보세요. 포스터를 누르면 줄거리와 감독, 배우가 나옵니다.<!-- box:start --> <a href="#box" style="color: var(--lamp)">아래에서 이번 주 박스오피스 보기</a><!-- box:end --></p>
+    <p>주연작 가운데 오늘 밤 볼 영화를 골라 보세요. 포스터를 누르면 줄거리와 감독, 배우가 나옵니다.<!-- box:start --> <a href="#box" style="color: var(--lamp)">아래에서 이번 주 박스오피스 보기</a>, <a href="#rank3d" style="color: var(--lamp)">실시간 예매율 보기</a><!-- box:end --></p>
   </div>
   <div class="scope" id="scope"></div>
 </header>
@@ -128,6 +143,7 @@
 
 <!-- box:start -->
 <div id="box"></div>
+<div id="rank3d"></div>
 <!-- box:end -->
 
 <footer>
@@ -178,14 +194,119 @@ function renderGrid() {
 }
 
 function renderHero() {
-  const f = [...data.films].filter((x) => x.backdrop && x.votes >= 30).sort(byRating)[0];
-  if (!f) return;
+  const films = data.films.filter((x) => x.backdrop && x.votes >= 30).sort(byRating).slice(0, 8);
+  const n = films.length;
+  if (!n) return;
+  const step = 360 / n;
   $('scope').innerHTML = `
-    <img src="${esc(f.backdrop)}" alt="영화 ${esc(f.title)}의 장면">
-    <div class="subtitle">
-      <q>${esc(f.tagline || f.title)}</q>
-      <button type="button" data-id="${f.id}" aria-haspopup="dialog">${esc(f.title)} 자세히 보기</button>
+    <div class="stage">
+      <div class="ring">${films.map((f, i) => `
+        <button type="button" class="slide" data-slide="${i}" aria-label="${esc(f.title)}">
+          <img src="${esc(f.backdrop)}" alt="" draggable="false">
+        </button>`).join('')}
+      </div>
+    </div>
+    <div class="subtitle"></div>
+    <div class="controls">
+      <button type="button" data-move="-1" aria-label="이전 영화">‹</button>
+      <button type="button" data-play></button>
+      <button type="button" data-move="1" aria-label="다음 영화">›</button>
     </div>`;
+
+  const scope = $('scope');
+  const stage = scope.querySelector('.stage');
+  const ring = scope.querySelector('.ring');
+  const slides = [...scope.querySelectorAll('.slide')];
+  const caption = scope.querySelector('.subtitle');
+  const play = scope.querySelector('[data-play]');
+  let turn = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let drag = null;
+  let dragged = false;
+  let radius = 0;
+  const front = () => ((turn % n) + n) % n;
+  const spin = (angle) => { ring.style.transform = `translateZ(${-radius}px) rotateY(${angle}deg)`; };
+
+  function show() {
+    spin(-turn * step);
+    const f = films[front()];
+    slides.forEach((el, i) => {
+      el.classList.toggle('front', i === front());
+      el.tabIndex = i === front() ? 0 : -1;
+    });
+    caption.innerHTML = `<q>${esc(f.tagline || f.title)}</q>
+      <button type="button" data-id="${f.id}" aria-haspopup="dialog">${esc(f.title)} 자세히 보기</button>`;
+  }
+
+  function layout() {
+    radius = n > 2 ? (ring.offsetWidth / 2 / Math.tan(Math.PI / n)) * 1.08 : ring.offsetWidth;
+    slides.forEach((el, i) => { el.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`; });
+    spin(-turn * step);
+  }
+
+  const label = () => { play.textContent = playing ? '멈춤' : '자동 재생'; };
+
+  scope.addEventListener('click', (e) => {
+    const move = e.target.closest('[data-move]');
+    const slide = e.target.closest('[data-slide]');
+    if (move) { turn += Number(move.dataset.move); show(); }
+    if (e.target.closest('[data-play]')) { playing = !playing; label(); }
+    if (slide && !dragged) {
+      const i = Number(slide.dataset.slide);
+      if (i === front()) return openFilm(films[i].id);
+      // 가까운 방향으로 돌립니다
+      let gap = (i - front() + n) % n;
+      if (gap > n / 2) gap -= n;
+      turn += gap;
+      show();
+    }
+  });
+  scope.addEventListener('keydown', (e) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    turn += move;
+    show();
+    if (e.target.matches('.slide')) slides[front()].focus({ preventScroll: true });
+  });
+
+  stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, dx: 0 }; dragged = false; });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    drag.dx = e.clientX - drag.x;
+    if (!dragged && Math.abs(drag.dx) < 8) return;
+    dragged = true;
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+    spin(-turn * step + (drag.dx / ring.offsetWidth) * step * 1.5);
+  });
+  const release = () => {
+    if (!drag) return;
+    if (dragged) {
+      let moved = Math.round((-drag.dx / ring.offsetWidth) * 1.5);
+      if (!moved && Math.abs(drag.dx) > 40) moved = drag.dx < 0 ? 1 : -1;
+      stage.classList.remove('dragging');
+      turn += moved;
+      show();
+    }
+    drag = null;
+  };
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+
+  // 마우스를 올리거나 상세 창이 열려 있거나 화면 밖이면 잠시 쉽니다
+  setInterval(() => {
+    const rect = stage.getBoundingClientRect();
+    if (!playing || drag || document.hidden || document.querySelector('dialog[open]')) return;
+    if (rect.bottom < 0 || stage.matches(':hover') || scope.querySelector(':focus-visible')) return;
+    turn += 1;
+    show();
+  }, 3500);
+  addEventListener('resize', layout);
+
+  label();
+  layout();
+  show();
 }
 
 function renderBoxOffice() {
@@ -270,6 +391,10 @@ load();
 <script src="https://www.youtube.com/iframe_api"></script>
 <script src="https://www.gstatic.com/charts/loader.js"></script>
 <script src="/boxoffice.js"></script>
+<script src="/echarts.min.js"></script>
+<script src="/echarts-gl.min.js"></script>
+<script src="/reservation.js"></script>
 <!-- box:end -->
+<script src="theme.js"></script>
 </body>
 </html>
